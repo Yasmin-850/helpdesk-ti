@@ -45,8 +45,7 @@ public class UsuarioController {
     // =========================================================
 
     private boolean admin(UsuarioSessao usuario) {
-        return usuario != null
-                && "ADMIN".equalsIgnoreCase(usuario.perfil());
+        return "ADMIN".equalsIgnoreCase(usuario.perfil());
     }
 
     // =========================================================

@@ -23,3 +23,10 @@ jobs:
 
       - name: Build and test with Maven
         run: mvn -B package --file pom.xml
+
+      - name: Publicar relatório JaCoCo
+        uses: actions/upload-artifact@v7
+        with:
+          name: relatorio-cobertura-jacoco
+          path: target/site/jacoco/
+          if-no-files-found: error

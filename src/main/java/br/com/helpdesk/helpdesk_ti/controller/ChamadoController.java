@@ -54,7 +54,7 @@ public class ChamadoController {
     // =========================================================
 
     private boolean admin(UsuarioSessao u) {
-        return u != null && "ADMIN".equalsIgnoreCase(u.perfil());
+        return "ADMIN".equalsIgnoreCase(u.perfil());
     }
 
     // =========================================================
