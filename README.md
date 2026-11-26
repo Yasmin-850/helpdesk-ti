@@ -14,7 +14,8 @@ Acesse o sistema online: [http://helpdesk-ti-production.up.railway.app/](http://
 - Perfis Administrador e Solicitante
 - Dashboard e listagem de chamados
 - Criar, visualizar e editar chamados
-- Alterar status dos chamados
+- Alterar status dos chamados (administradores em todos, solicitantes nos próprios)
+- Exigir setor no cadastro e na edição de usuários
 - Exclusão de chamados pelo Administrador
 - Busca e filtros por status e prioridade
 - Gerenciamento de usuários

@@ -158,11 +158,29 @@ class ChamadoFluxosTest {
     }
 
     @Test
-    void solicitanteNaoPodeAlterarStatusNemExcluir() {
+    void solicitantePodeAlterarStatusDoProprioChamado() {
+        ecoarSalvamento();
+        var original = chamado(EMAIL, "ABERTO");
+        when(chamados.buscarPorId(3L)).thenReturn(original);
+
+        var atualizado = controller.alterarStatus(3L, "FECHADO", sessao("SOLICITANTE", "TI"));
+
+        assertEquals("FECHADO", atualizado.getStatus());
+        verify(chamados).salvar(original);
+    }
+
+    @Test
+    void solicitanteNaoPodeAlterarStatusDeTerceirosNemExcluirChamados() {
         var solicitante = sessao("SOLICITANTE", "TI");
+        var chamadoDeTerceiro = chamado("outro@example.test", "ABERTO");
+        when(chamados.buscarPorId(3L)).thenReturn(chamadoDeTerceiro);
+
         erro(HttpStatus.FORBIDDEN, () -> controller.alterarStatus(3L, "FECHADO", solicitante));
         erro(HttpStatus.FORBIDDEN, () -> controller.excluir(3L, solicitante));
-        verifyNoInteractions(chamados);
+
+        assertEquals("ABERTO", chamadoDeTerceiro.getStatus());
+        verify(chamados).buscarPorId(3L);
+        verifyNoMoreInteractions(chamados);
     }
 
     @Test

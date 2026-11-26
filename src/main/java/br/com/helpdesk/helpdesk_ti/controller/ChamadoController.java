@@ -325,7 +325,7 @@ public class ChamadoController {
 
     // =========================================================
     // ALTERAR STATUS
-    // SOMENTE ADMINISTRADOR
+    // ADMINISTRADOR OU SOLICITANTE RESPONSÁVEL PELO CHAMADO
     // =========================================================
 
     @PutMapping("/{id}/status")
@@ -334,28 +334,7 @@ public class ChamadoController {
             @RequestParam String status,
             HttpSession s) {
 
-        UsuarioSessao u = usuario(s);
-
-        /*
-         * CORREÇÃO:
-         *
-         * Solicitantes não podem alterar o status.
-         *
-         * Portanto, não podem:
-         * - colocar EM_ANDAMENTO
-         * - FECHAR
-         * - REABRIR
-         */
-
-        if (!admin(u)) {
-
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "Somente administradores podem alterar o status dos chamados"
-            );
-        }
-
-        Chamado chamado = chamadoService.buscarPorId(id);
+        Chamado chamado = autorizado(id, usuario(s));
 
         String novoStatus =
                 status == null

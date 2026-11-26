@@ -75,6 +75,7 @@ public class UsuarioService {
         Usuario usuario = buscarUsuarioPorId(id);
 
         validarNomeEEmail(nome, email);
+        String setorNormalizado = normalizarSetor(setor);
 
         String perfilNormalizado = normalizarPerfil(perfil, usuario.getPerfil());
 
@@ -86,7 +87,7 @@ public class UsuarioService {
         usuario.setNome(nome.trim());
         usuario.setEmail(normalizarEmail(email));
         usuario.setPerfil(perfilNormalizado);
-        usuario.setSetor(normalizarSetor(setor));
+        usuario.setSetor(setorNormalizado);
 
         return resumo(repository.save(usuario));
     }
@@ -99,6 +100,7 @@ public class UsuarioService {
             String setor) {
 
         validarDadosNovoUsuario(nome, email, senha);
+        String setorNormalizado = normalizarSetor(setor);
 
         String perfilNormalizado =
                 normalizarPerfil(perfil, PERFIL_SOLICITANTE);
@@ -112,7 +114,7 @@ public class UsuarioService {
                 normalizarEmail(email),
                 encoder.encode(senha),
                 perfilNormalizado,
-                normalizarSetor(setor)
+                setorNormalizado
         );
 
         return resumo(repository.save(usuario));
@@ -166,12 +168,13 @@ public class UsuarioService {
         Usuario usuario = buscarUsuarioPorId(id);
 
         validarNomeEEmail(nome, email);
+        String setorNormalizado = normalizarSetor(setor);
         validarEmailDisponivel(email, id);
         validarNomeDisponivel(nome, id); // <-- Validação de nome duplicado
 
         usuario.setNome(nome.trim());
         usuario.setEmail(normalizarEmail(email));
-        usuario.setSetor(normalizarSetor(setor));
+        usuario.setSetor(setorNormalizado);
 
         return resumo(repository.save(usuario));
     }
@@ -322,6 +325,9 @@ public class UsuarioService {
     }
 
     private String normalizarSetor(String setor) {
-        return setor == null ? "" : setor.trim();
+        if (setor == null || setor.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Informe o setor");
+        }
+        return setor.strip();
     }
 }

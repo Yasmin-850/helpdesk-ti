@@ -1429,7 +1429,7 @@
     <div class="modal-header"><div><h2>Meu perfil</h2><p>Visualize e atualize seus dados.</p></div><button class="modal-close" type="button" id="fecharPerfil">×</button></div>
     <form id="formPerfil">
       <div class="form-grid"><div class="form-group"><label for="perfilNome">Nome</label><input id="perfilNome" required></div><div class="form-group"><label for="perfilEmail">E-mail</label><input id="perfilEmail" type="email" required></div></div>
-      <div class="form-grid"><div class="form-group"><label for="perfilTipo">Perfil</label><input id="perfilTipo" readonly></div><div class="form-group"><label for="perfilSetor">Setor</label><input id="perfilSetor"></div></div>
+      <div class="form-grid"><div class="form-group"><label for="perfilTipo">Perfil</label><input id="perfilTipo" readonly></div><div class="form-group"><label for="perfilSetor">Setor</label><input id="perfilSetor" required></div></div>
       <div class="modal-actions"><button class="btn-cancelar" type="button" id="cancelarPerfil">Cancelar</button><button class="btn-salvar" type="submit">Salvar perfil</button></div>
     </form>
   </div>
@@ -1637,7 +1637,7 @@
     document.getElementById("formPerfil").addEventListener("submit",async function(e){
         e.preventDefault();
         const r=await fetch("/api/usuarios/me",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({nome:perfilNome.value.trim(),email:perfilEmail.value.trim(),setor:perfilSetor.value.trim(),perfil:usuarioLogado.perfil})});
-        if(!r.ok){mostrarMensagem("Não foi possível atualizar o perfil.","erro");return;}
+        if(!r.ok){const erro=await r.json().catch(()=>({}));mostrarMensagem(erro.erro||"Não foi possível atualizar o perfil.","erro");return;}
         usuarioLogado=await r.json(); document.getElementById("nomeUsuario").textContent=usuarioLogado.nome;
         document.getElementById("perfilUsuario").textContent=usuarioLogado.perfil === "ADMIN" ? "Administrador" : "Solicitante";
         await carregarUsuariosParaChamado(); fecharModal(modalPerfil); mostrarMensagem("Perfil atualizado com sucesso!","sucesso");
@@ -2550,9 +2550,9 @@
                 );
 
                 if (!resposta.ok) {
-                    const detalhes = await resposta.text();
-                    console.error(resposta.status, detalhes);
-                    throw new Error("Erro ao alterar status");
+                    const erro = await resposta.json().catch(() => ({}));
+                    mostrarMensagem(erro.erro || "Erro ao alterar status.", "erro");
+                    return;
                 }
 
                 const atualizado = await resposta.json();

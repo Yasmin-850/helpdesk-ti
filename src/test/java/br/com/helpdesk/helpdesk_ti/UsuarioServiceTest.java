@@ -114,10 +114,24 @@ class UsuarioServiceTest {
     @Test
     void normalizaCadastroEUsaPerfilPadrao() {
         salvarComId();
-        assertEquals(new UsuarioResumo(1L, "Ana", EMAIL, SOLICITANTE, ""),
-                service.criar(" Ana ", " ANA@EXAMPLE.TEST ", SENHA, null, null));
+        assertEquals(new UsuarioResumo(1L, "Ana", EMAIL, SOLICITANTE, "TI"),
+                service.criar(" Ana ", " ANA@EXAMPLE.TEST ", SENHA, null, " TI "));
         verify(repo).save(argThat(usuario -> new BCryptPasswordEncoder().matches(SENHA, usuario.getSenha())));
         erro(HttpStatus.BAD_REQUEST, () -> service.criar("Ana", EMAIL, SENHA, "DESCONHECIDO", "TI"));
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {"   "})
+    void exigeSetorNoCadastroENasEdicoes(String setor) {
+        var usuario = encontrado(ADMIN);
+
+        erro(HttpStatus.BAD_REQUEST, () -> service.criar("Ana", EMAIL, SENHA, ADMIN, setor));
+        erro(HttpStatus.BAD_REQUEST, () -> service.editar(1L, "Novo nome", EMAIL, ADMIN, setor, 1L));
+        erro(HttpStatus.BAD_REQUEST, () -> service.editarMeuPerfil(1L, "Novo nome", EMAIL, setor));
+
+        assertEquals("Ana", usuario.getNome());
+        verify(repo, never()).save(any());
     }
 
     @Test
